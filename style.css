@@ -20,6 +20,11 @@ body { background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, san
 header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 h1 { font-size: 18px; margin: 0; }
 #status { color: var(--muted); }
+.credit { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; text-decoration: none; }
+.credit img { height: 28px; width: auto; display: block; }
+.credit:hover { color: var(--text); }
+/* a light chip keeps a dark logo readable on the dark theme */
+@media (prefers-color-scheme: dark) { .credit img { background: #fff; padding: 2px 6px; border-radius: 4px; } }
 .spacer { flex: 1; }
 button, select { font: inherit; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--text); cursor: pointer; }
 button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
