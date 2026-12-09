@@ -47,7 +47,13 @@ body.resizing iframe, body.resizing .editor { pointer-events: none; }
   #examples { flex: 1 1 0; width: 0; min-width: 0; }
 }
 /* --gutter: width of the line numbers, set from the line count (app.js) */
-.editor { --gutter: calc(2ch + 24px); position: relative; height: 100%; background: var(--code-bg); }
+.code-pane { display: flex; flex-direction: column; overflow: hidden; }
+.toolbar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--border); background: var(--panel); flex-wrap: wrap; }
+.toolbar button, .toolbar select { padding: 3px 9px; font-size: 13px; }
+#script, #script-name { flex: 1 1 120px; max-width: 260px; min-width: 0; }
+#script-name { font: inherit; font-size: 13px; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--accent); background: var(--panel); color: var(--text); outline: none; }
+.editor { --gutter: calc(2ch + 24px); position: relative; flex: 1; min-height: 0; background: var(--code-bg); }
+.editor.dropping { outline: 2px dashed var(--accent); outline-offset: -6px; }
 #code, #highlight, #gutter {
   position: absolute; inset: 0 0 0 var(--gutter); margin: 0; border: 0; padding: 14px 16px 14px 12px;
   font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; tab-size: 4;

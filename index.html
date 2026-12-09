@@ -19,7 +19,18 @@
     <button id="run" class="primary" title="Ctrl/Cmd + Enter" disabled>Run ▶</button>
   </header>
   <main>
-    <section class="pane">
+    <section class="pane code-pane">
+      <div class="toolbar">
+        <select id="script" aria-label="Scripts" title="Your scripts, most recently edited first"></select>
+        <input id="script-name" aria-label="Script name" spellcheck="false" hidden>
+        <button id="new" title="New empty script">New</button>
+        <button id="rename" title="Rename this script">Rename</button>
+        <button id="delete" title="Delete this script">Delete</button>
+        <span class="spacer"></span>
+        <button id="open" title="Open .py files (or drop them on the editor)">Open</button>
+        <button id="download" title="Download as .py (Ctrl/Cmd + S)">Save .py</button>
+        <input id="file" type="file" accept=".py,text/x-python,text/plain" multiple hidden>
+      </div>
       <div class="editor">
         <pre id="gutter" aria-hidden="true"></pre>
         <pre id="highlight" aria-hidden="true"></pre>

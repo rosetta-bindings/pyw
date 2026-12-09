@@ -11,6 +11,7 @@ function refreshHighlight() {
   highlight.innerHTML = highlightPython(code.value);
   refreshGutter();
   syncScroll();
+  scheduleSave();
 }
 // One number per line (the editor never wraps); the caret's line is emphasized.
 function refreshGutter() {
@@ -113,9 +114,134 @@ for (const name of Object.keys(examples)) {
   opt.textContent = name;
   $("examples").appendChild(opt);
 }
-$("examples").addEventListener("change", (e) => { code.value = examples[e.target.value]; refreshHighlight(); });
-code.value = examples[Object.keys(examples)[0]];
-refreshHighlight();
+// ---- Script library: every script is kept in this browser's localStorage and saved as you type.
+const STORE = "pyw.scripts";
+const scriptSel = $("script"), scriptName = $("script-name"), fileInput = $("file");
+let lib = loadLibrary(), saveTimer = 0;
+
+function loadLibrary() {
+  try {
+    const l = JSON.parse(localStorage.getItem(STORE));
+    if (l && Array.isArray(l.scripts) && l.scripts.length) return l;
+  } catch {}
+  return { scripts: [], current: null };
+}
+function persist() {
+  try { localStorage.setItem(STORE, JSON.stringify(lib)); } catch {}
+}
+const currentScript = () => lib.scripts.find((s) => s.id === lib.current);
+const mostRecent = () => lib.scripts.reduce((a, b) => (b.modified > a.modified ? b : a));
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(storeCode, 300);
+}
+function storeCode() {
+  clearTimeout(saveTimer);
+  const s = currentScript();
+  if (s && s.code !== code.value) { s.code = code.value; s.modified = Date.now(); persist(); }
+}
+function uniqueName(name, except) {
+  const taken = new Set(lib.scripts.filter((s) => s !== except).map((s) => s.name));
+  if (!taken.has(name)) return name;
+  for (let i = 2; ; ++i) if (!taken.has(`${name} (${i})`)) return `${name} (${i})`;
+}
+function renderScripts() {
+  const at = (s) => lib.scripts.indexOf(s); // ties: the newer script first
+  const sorted = [...lib.scripts].sort((a, b) => b.modified - a.modified || at(b) - at(a));
+  scriptSel.replaceChildren(...sorted.map((s) => {
+    const o = new Option(s.name, s.id, false, s.id === lib.current);
+    o.title = `last edited ${new Date(s.modified).toLocaleString()}`;
+    return o;
+  }));
+}
+function openScript(id) {
+  storeCode(); // the script being left keeps its last keystrokes
+  lib.current = id;
+  code.value = currentScript().code;
+  code.setSelectionRange(0, 0);
+  code.scrollTop = code.scrollLeft = 0;
+  refreshHighlight();
+  renderScripts();
+  persist();
+}
+function addScript(name, text) {
+  storeCode(); // before the new script is stamped, so it lists first
+  const id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+  lib.scripts.push({ id, name: uniqueName(name || "untitled"), code: text, modified: Date.now() });
+  openScript(id);
+}
+async function importFiles(files) {
+  for (const f of files) addScript(f.name.replace(/\.py$/i, ""), await f.text());
+}
+function download() {
+  storeCode();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([code.value], { type: "text/x-python" }));
+  a.download = `${currentScript().name}.py`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 0);
+}
+
+scriptSel.addEventListener("change", () => openScript(scriptSel.value));
+$("new").addEventListener("click", () => { addScript("untitled", ""); code.focus(); });
+$("delete").addEventListener("click", () => {
+  const s = currentScript();
+  if (!confirm(`Delete "${s.name}"? This cannot be undone.`)) return;
+  clearTimeout(saveTimer);
+  lib.scripts = lib.scripts.filter((x) => x !== s);
+  if (lib.scripts.length) openScript(mostRecent().id);
+  else addScript("untitled", "");
+});
+
+// Rename edits the name in place of the picker: Enter or leaving the field keeps it, Escape cancels.
+$("rename").addEventListener("click", () => {
+  scriptName.value = currentScript().name;
+  scriptSel.hidden = true;
+  scriptName.hidden = false;
+  scriptName.focus();
+  scriptName.select();
+});
+function endRename(keep) {
+  if (scriptName.hidden) return;
+  scriptName.hidden = true;
+  scriptSel.hidden = false;
+  const s = currentScript(), name = scriptName.value.trim().replace(/\.py$/i, "");
+  if (keep && name && name !== s.name) { s.name = uniqueName(name, s); persist(); renderScripts(); }
+}
+scriptName.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") endRename(true);
+  else if (e.key === "Escape") endRename(false);
+});
+scriptName.addEventListener("blur", () => endRename(true));
+
+$("open").addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", async () => { await importFiles(fileInput.files); fileInput.value = ""; });
+$("download").addEventListener("click", download);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "s" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); download(); }
+});
+
+const editor = code.parentElement;
+const hasFiles = (e) => e.dataTransfer?.types.includes("Files");
+editor.addEventListener("dragover", (e) => { if (hasFiles(e)) { e.preventDefault(); editor.classList.add("dropping"); } });
+editor.addEventListener("dragleave", () => editor.classList.remove("dropping"));
+editor.addEventListener("drop", (e) => {
+  editor.classList.remove("dropping");
+  if (hasFiles(e)) { e.preventDefault(); importFiles(e.dataTransfer.files); }
+});
+addEventListener("pagehide", storeCode);
+
+// Picking an example opens it as a new script, so it never overwrites yours.
+$("examples").prepend(new Option("Examples…", "", true, true));
+$("examples").options[0].disabled = true;
+$("examples").addEventListener("change", (e) => {
+  addScript(e.target.value, examples[e.target.value]);
+  e.target.selectedIndex = 0;
+});
+
+if (lib.scripts.length) openScript(currentScript() ? lib.current : mostRecent().id);
+else { const first = Object.keys(examples)[0]; addScript(first, examples[first]); }
 
 code.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runBtn.click(); }
