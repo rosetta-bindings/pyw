@@ -16,25 +16,46 @@
     <span class="spacer"></span>
     <select id="examples" aria-label="Examples"></select>
     <button id="reset" title="Forget variables and figures">Reset</button>
-    <button id="run" class="primary" title="Ctrl/Cmd + Enter" disabled>Run ▶</button>
+    <button id="run" class="primary" title="Run the open .py file (Ctrl/Cmd + Enter)" disabled>Run ▶</button>
   </header>
   <main>
-    <section class="pane code-pane">
-      <div class="toolbar">
-        <select id="script" aria-label="Scripts" title="Your scripts, most recently edited first"></select>
-        <input id="script-name" aria-label="Script name" spellcheck="false" hidden>
-        <button id="new" title="New empty script">New</button>
-        <button id="rename" title="Rename this script">Rename</button>
-        <button id="delete" title="Delete this script">Delete</button>
-        <span class="spacer"></span>
-        <button id="open" title="Open .py files (or drop them on the editor)">Open</button>
-        <button id="download" title="Download as .py (Ctrl/Cmd + S)">Save .py</button>
-        <input id="file" type="file" accept=".py,text/x-python,text/plain" multiple hidden>
-      </div>
-      <div class="editor">
-        <pre id="gutter" aria-hidden="true"></pre>
-        <pre id="highlight" aria-hidden="true"></pre>
-        <textarea id="code" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="Python code"></textarea>
+    <section class="pane code-pane" id="code-pane">
+      <aside id="explorer" aria-label="Project files">
+        <div class="explorer-head">
+          <select id="project" aria-label="Project" title="Your projects, most recently edited first"></select>
+          <input id="project-name" aria-label="Project name" spellcheck="false" hidden>
+          <details class="menu" id="project-menu">
+            <summary class="icon" title="Project actions" aria-label="Project actions">⋯</summary>
+            <div class="items">
+              <button data-act="new-project">New project</button>
+              <button data-act="rename-project">Rename project</button>
+              <button data-act="download-project">Download project (.zip)</button>
+              <button data-act="open-zip">Open a .zip as a project…</button>
+              <button data-act="delete-project" class="danger">Delete project</button>
+            </div>
+          </details>
+        </div>
+        <div class="explorer-tools">
+          <button id="new-file" class="icon" title="New file in the selected folder">+ File</button>
+          <button id="new-folder" class="icon" title="New folder in the selected folder">+ Folder</button>
+          <button id="upload" class="icon" title="Upload files into the selected folder (or drop files and folders here; a .zip opens as a project)">Upload</button>
+        </div>
+        <ul id="tree" role="tree" aria-label="Files"></ul>
+        <input id="file" type="file" multiple hidden>
+        <input id="zip" type="file" accept=".zip" multiple hidden>
+      </aside>
+      <div class="editor-col">
+        <div class="toolbar">
+          <button id="toggle-explorer" class="icon" title="Show or hide the project files" aria-label="Show or hide the project files">☰</button>
+          <span id="filepath"></span>
+          <span class="spacer"></span>
+          <button id="download" class="icon" title="Download this file (Ctrl/Cmd + S)">Download</button>
+        </div>
+        <div class="editor">
+          <pre id="gutter" aria-hidden="true"></pre>
+          <pre id="highlight" aria-hidden="true"></pre>
+          <textarea id="code" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="File contents"></textarea>
+        </div>
       </div>
     </section>
     <div id="splitter" role="separator" tabindex="0" aria-label="Resize code and output"
