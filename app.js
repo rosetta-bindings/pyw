@@ -5,18 +5,29 @@ import { highlightPython } from "./highlight.js";
 
 const $ = (id) => document.getElementById(id);
 const code = $("code"), output = $("output"), status = $("status"), runBtn = $("run");
-const highlight = $("highlight");
+const highlight = $("highlight"), gutter = $("gutter");
 
 function refreshHighlight() {
   highlight.innerHTML = highlightPython(code.value);
+  refreshGutter();
   syncScroll();
 }
+// One number per line (the editor never wraps); the caret's line is emphasized.
+function refreshGutter() {
+  const n = code.value.split("\n").length;
+  const current = code.value.slice(0, code.selectionStart).split("\n").length;
+  let html = "";
+  for (let i = 1; i <= n; ++i) html += i === current ? `<span class="current">${i}</span>\n` : `${i}\n`;
+  gutter.innerHTML = html;
+  code.parentElement.style.setProperty("--gutter", `calc(${Math.max(2, String(n).length)}ch + 24px)`);
+}
 function syncScroll() {
-  highlight.scrollTop = code.scrollTop;
+  highlight.scrollTop = gutter.scrollTop = code.scrollTop;
   highlight.scrollLeft = code.scrollLeft;
 }
 code.addEventListener("input", refreshHighlight);
 code.addEventListener("scroll", syncScroll);
+document.addEventListener("selectionchange", () => { if (document.activeElement === code) refreshGutter(); });
 let cell = null;
 
 function newCell() {

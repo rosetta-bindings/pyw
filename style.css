@@ -46,12 +46,19 @@ body.resizing iframe, body.resizing .editor { pointer-events: none; }
   #status { flex-basis: 100%; }
   #examples { flex: 1 1 0; width: 0; min-width: 0; }
 }
-.editor { position: relative; height: 100%; background: var(--code-bg); }
-#code, #highlight {
-  position: absolute; inset: 0; margin: 0; border: 0; padding: 14px 16px;
+/* --gutter: width of the line numbers, set from the line count (app.js) */
+.editor { --gutter: calc(2ch + 24px); position: relative; height: 100%; background: var(--code-bg); }
+#code, #highlight, #gutter {
+  position: absolute; inset: 0 0 0 var(--gutter); margin: 0; border: 0; padding: 14px 16px 14px 12px;
   font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; tab-size: 4;
   white-space: pre; overflow: auto; letter-spacing: normal; word-spacing: normal;
 }
+/* the extra bottom padding lets it scroll as far as the textarea when that shows a scrollbar */
+#gutter {
+  left: 0; width: var(--gutter); padding: 14px 12px 40px 0; text-align: right; overflow: hidden;
+  color: var(--muted); border-right: 1px solid var(--border); pointer-events: none; user-select: none;
+}
+#gutter .current { color: var(--text); }
 #highlight { color: var(--text); pointer-events: none; overflow: hidden; }
 #code { background: transparent; color: transparent; caret-color: var(--text); resize: none; outline: none; }
 #code::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); color: transparent; }
