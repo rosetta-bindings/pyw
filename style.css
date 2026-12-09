@@ -1,0 +1,67 @@
+:root {
+  --bg: #fafafa; --panel: #ffffff; --text: #1d1d1f; --muted: #6b6b70; --border: #dcdce0;
+  --accent: #1f77b4; --err: #c62828; --code-bg: #ffffff;
+  --tok-keyword: #a626a4; --tok-string: #50a14f; --tok-comment: #8e8e93; --tok-number: #b35c00;
+  --tok-builtin: #0b7285; --tok-defname: #1f5fbf; --tok-call: #1f5fbf; --tok-decorator: #b35c00;
+  --tok-self: #c2185b; --tok-op: #4a4a50;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17181a; --panel: #1f2023; --text: #e8e8ea; --muted: #9a9aa2; --border: #34353a;
+    --accent: #5aa9e6; --err: #ff6b6b; --code-bg: #1b1c1f;
+    --tok-keyword: #c678dd; --tok-string: #98c379; --tok-comment: #7f848e; --tok-number: #d19a66;
+    --tok-builtin: #56b6c2; --tok-defname: #61afef; --tok-call: #61afef; --tok-decorator: #e5c07b;
+    --tok-self: #e06c75; --tok-op: #abb2bf;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+h1 { font-size: 18px; margin: 0; }
+#status { color: var(--muted); }
+.spacer { flex: 1; }
+button, select { font: inherit; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--text); cursor: pointer; }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+/* --split: share of the editor, set by the splitter (app.js) */
+main { --split: 50%; flex: 1; display: grid; grid-template-columns: var(--split) 6px minmax(0, 1fr); min-height: 0; }
+.pane { min-height: 0; min-width: 0; overflow: auto; }
+#splitter { background: var(--border); cursor: col-resize; touch-action: none; position: relative; }
+#splitter::after { content: ""; position: absolute; inset: 0 -4px; } /* wider grab area */
+#splitter:hover, #splitter:focus-visible, #splitter.dragging { background: var(--accent); outline: none; }
+body.resizing { cursor: col-resize; user-select: none; }
+body.resizing iframe, body.resizing .editor { pointer-events: none; }
+@media (max-width: 800px) {
+  main { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--split) 6px minmax(0, 1fr); }
+  #splitter { cursor: row-resize; }
+  #splitter::after { inset: -4px 0; }
+  body.resizing { cursor: row-resize; }
+  .spacer { display: none; }
+  #status { flex-basis: 100%; }
+  #examples { flex: 1 1 0; width: 0; min-width: 0; }
+}
+.editor { position: relative; height: 100%; background: var(--code-bg); }
+#code, #highlight {
+  position: absolute; inset: 0; margin: 0; border: 0; padding: 14px 16px;
+  font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; tab-size: 4;
+  white-space: pre; overflow: auto; letter-spacing: normal; word-spacing: normal;
+}
+#highlight { color: var(--text); pointer-events: none; overflow: hidden; }
+#code { background: transparent; color: transparent; caret-color: var(--text); resize: none; outline: none; }
+#code::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); color: transparent; }
+.tok-keyword { color: var(--tok-keyword); }
+.tok-string { color: var(--tok-string); }
+.tok-comment { color: var(--tok-comment); font-style: italic; }
+.tok-number { color: var(--tok-number); }
+.tok-builtin { color: var(--tok-builtin); }
+.tok-defname, .tok-call { color: var(--tok-defname); }
+.tok-decorator { color: var(--tok-decorator); }
+.tok-self { color: var(--tok-self); }
+.tok-op { color: var(--tok-op); }
+#output { padding: 12px 16px; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+#output pre { margin: 0; white-space: pre-wrap; word-break: break-word; }
+#output pre.err { color: var(--err); }
+#output .cell { border-bottom: 1px dashed var(--border); padding: 6px 0 10px; }
+#output .figure { background: #fff; border-radius: 6px; margin: 8px 0; padding: 4px; display: inline-block; max-width: 100%; }
+#output .figure svg { max-width: 100%; height: auto; display: block; }

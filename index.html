@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pyw — Python in WebAssembly</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>pyw</h1>
+    <span id="status">loading Python…</span>
+    <span class="spacer"></span>
+    <select id="examples" aria-label="Examples"></select>
+    <button id="reset" title="Forget variables and figures">Reset</button>
+    <button id="run" class="primary" title="Ctrl/Cmd + Enter" disabled>Run ▶</button>
+  </header>
+  <main>
+    <section class="pane">
+      <div class="editor">
+        <pre id="highlight" aria-hidden="true"></pre>
+        <textarea id="code" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="Python code"></textarea>
+      </div>
+    </section>
+    <div id="splitter" role="separator" tabindex="0" aria-label="Resize code and output"
+         aria-orientation="vertical" aria-valuemin="15" aria-valuemax="85" aria-valuenow="50"
+         title="Drag to resize · double-click to reset"></div>
+    <section class="pane" id="output" aria-live="polite"></section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
